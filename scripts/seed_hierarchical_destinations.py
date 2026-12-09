@@ -14,12 +14,14 @@ from sqlalchemy import text
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from app.database.session import SessionLocal, engine
+from app.database.session import SessionLocal, engine, init_db
 from app.models.destination import Destination
 from app.models.package import Package
 
 def migrate_schema():
     """Ensure parent_id, type, image_url, sort_order, is_active exist on destinations table in MySQL/SQLite."""
+    # Pre-deploy runs before the app starts, so make sure tables exist on a fresh database.
+    init_db()
     with engine.begin() as conn:
         dialect = engine.dialect.name
         if dialect == "mysql":
@@ -55,6 +57,20 @@ def migrate_schema():
                 conn.execute(text("ALTER TABLE destinations MODIFY COLUMN tags VARCHAR(500) NOT NULL DEFAULT ''"))
             if "is_trending" in existing_cols:
                 conn.execute(text("ALTER TABLE destinations MODIFY COLUMN is_trending TINYINT(1) NOT NULL DEFAULT 0"))
+        elif dialect == "postgresql":
+            cols_res = conn.execute(text(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_name = 'destinations' AND table_schema = current_schema()"
+            ))
+            existing_cols = {row[0] for row in cols_res}
+            conn.execute(text("ALTER TABLE destinations ADD COLUMN IF NOT EXISTS parent_id INTEGER"))
+            conn.execute(text("ALTER TABLE destinations ADD COLUMN IF NOT EXISTS type VARCHAR(30) DEFAULT 'city'"))
+            if "image_url" not in existing_cols:
+                conn.execute(text("ALTER TABLE destinations ADD COLUMN image_url VARCHAR(500) DEFAULT ''"))
+                if "hero_image" in existing_cols:
+                    conn.execute(text("UPDATE destinations SET image_url = hero_image WHERE (image_url = '' OR image_url IS NULL) AND hero_image IS NOT NULL"))
+            conn.execute(text("ALTER TABLE destinations ADD COLUMN IF NOT EXISTS sort_order INTEGER DEFAULT 0"))
+            conn.execute(text("ALTER TABLE destinations ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE"))
         else:
             # SQLite fallback
             cols_res = conn.execute(text("PRAGMA table_info(destinations)"))

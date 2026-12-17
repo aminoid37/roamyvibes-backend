@@ -131,7 +131,7 @@ DEFAULT_CONTENT = {
         "ta": "உறுதிசெய்யப்பட்ட புறப்பாடுகள், சரிபார்க்கப்பட்ட சுற்றுலாத் தலைவர்கள் மற்றும் வெளிப்படையான இருக்கை விவரங்கள்.",
         "hi": "गारंटीड प्रस्थान, सत्यापित टूर लीडर और पारदर्शी सीट उपलब्धता।",
     },
-    "hero_image": "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1600&q=80",
+    "hero_image": "https://res.cloudinary.com/wmra6iks/image/upload/v1797509287/roamy-vibes/group-tours/b69c3d7a2327423486204521f15eb425.jpg",
     "search_placeholder": {
         "en": "Search destination, city, or tour name...",
         "ta": "இலக்கு, நகரம் அல்லது சுற்றுலா பெயரைத் தேடுங்கள்...",
@@ -237,7 +237,7 @@ DEFAULT_SEO = {
         "ta": "இந்தியா மற்றும் சர்வதேச இடங்களுக்கான சரிபார்க்கப்பட்ட சுற்றுலாத் தலைவர்களுடன் கூடிய குழுப் பயணங்கள்.",
         "hi": "सत्यापित टूर लीडर्स के साथ भारत और अंतरराष्ट्रीय स्थलों के लिए समूह पर्यटन की खोज करें।",
     },
-    "image": "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&q=80",
+    "image": "https://res.cloudinary.com/wmra6iks/image/upload/v1797509287/roamy-vibes/group-tours/b69c3d7a2327423486204521f15eb425.jpg",
 }
 
 

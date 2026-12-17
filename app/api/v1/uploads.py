@@ -1,4 +1,4 @@
-"""Image upload & management endpoint – stores files locally under backend/uploads/"""
+"""Cloudinary uploads and legacy local media management."""
 import os
 import uuid
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
@@ -141,7 +141,7 @@ async def upload_image(
 ):
     """
     Upload an image (JPG, JPEG, PNG, WEBP) up to 5 MB.
-    Returns the persistent relative URL and unique filename.
+    Returns the secure delivery URL and stored media metadata.
     """
     if file.content_type not in ALLOWED_TYPES:
         raise HTTPException(
@@ -188,6 +188,9 @@ async def upload_image(
             )
         _upsert_media_asset(db, meta, category=category_clean, entity_type=entity_type, entity_id=entity_id)
         return meta
+
+    if settings.is_production or os.getenv("RAILWAY_ENVIRONMENT"):
+        raise HTTPException(status_code=503, detail="Cloudinary is not configured for image uploads.")
 
     # Local development fallback when Cloudinary credentials are not configured
     filename = f"{uuid.uuid4().hex}.{ext}"

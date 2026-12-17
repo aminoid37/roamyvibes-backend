@@ -123,7 +123,7 @@ def upload_image_to_cloudinary(
     )
     secure_url = result.get("secure_url")
     returned_public_id = result.get("public_id") or f"{target_folder}/{effective_public_id}"
-    if not secure_url:
+    if not secure_url or not secure_url.startswith("https://res.cloudinary.com/"):
         raise RuntimeError("Cloudinary upload did not return a secure_url.")
 
     return {

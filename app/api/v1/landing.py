@@ -78,16 +78,9 @@ def _resolve_showcase_image_url(
     dest_repo: DestinationRepository,
     pkgs_by_dest: dict[int, list[Package]],
 ) -> str:
-    """Prefer verified local uploaded media from the destination or its published packages."""
     raw = (dest.image_url or "").strip()
-    if raw.startswith("/uploads/"):
+    if raw:
         return raw
-
-    for did in dest_repo.get_descendant_ids(dest.id):
-        for pkg in pkgs_by_dest.get(did, []):
-            cov = (pkg.cover_image or "").strip()
-            if cov.startswith("/uploads/"):
-                return cov
 
     for did in dest_repo.get_descendant_ids(dest.id):
         for pkg in pkgs_by_dest.get(did, []):
@@ -157,7 +150,7 @@ def get_public_landing_preview(db: Session = Depends(get_db)):
         key=lambda d: (
             1 if d.type in ("city", "country") else 0,
             1 if all_stats.get(d.id, (0, None))[0] > 0 else 0,
-            1 if resolved_images.get(d.id, "").startswith("/uploads/") else 0,
+            1 if resolved_images.get(d.id, "").startswith("https://res.cloudinary.com/") else 0,
             1 if bool(resolved_images.get(d.id)) else 0,
             all_stats.get(d.id, (0, None))[0],
             -d.sort_order,
